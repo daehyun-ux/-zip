@@ -107,10 +107,44 @@
 - 확인: 운영 사이트 파일 8개(index.html, 폰트 3개, icon5, manifest, og)가 내 PC 파일과 똑같음. 브라우저에서 먹어봄체·주황 아이콘 확인
 - 메모: dist/worker.js 3.8MB(경고만, 배포 정상). 토큰은 캡처로 한 번 노출됐음
 
+## 2026-11-26 — 관리자 페이지 1차 (design-admin.md)
+- 관리자 페이지 추가(b201a3b): `/admin` 로그인, 음식 파일 작성·임시저장·발행·발행 취소·휴지통·이미지 올리기. 음식 데이터는 index.html 손글씨에서 조립스페이스 DB `contents` 표로 옮김
+- DB: 표 만들기(001), 음식 40개 옮기기(002, 사이트에 보이던 21개는 발행, 홀수 해 음식·btt는 임시저장) 운영에 적용
+- 비밀값: `ADMIN_PASSWORD`(내가 직접 넣음), `SESSION_SECRET`(자동 생성), 조립스페이스에만 있음
+- 예약 작업 `cron_mwx67d30q5jsvjav`: 매일 한국 새벽 3시 휴지통·오래된 영수증 정리
+- 배포해서 운영 /admin 열림
+
+## 2026-11-26 — 검색 별칭을 관리자 페이지로 (design-alias.md)
+- index.html의 `ALIAS`를 DB 음식 파일 `alias` 칸으로 옮김(f403a94). 편집 화면에서 별칭 넣기·빼기, 다른 음식 이름·별칭과 겹치면 저장 막음. 새 서버 주소·새 요청 없음(첫 화면 `#mz-data`에 같이 실림)
+- 운영 DB에 별칭 옮기기(003) 적용. dzk의 '두바이 쫀득 쿠키'·'두바이쫀득쿠키'는 띄어쓰기만 달라 하나로 합침 → 9개 음식, 별칭 12개 → 11개
+
+## 2026-11-30 — 계정 옮김 + 별칭 배포·운영 확인
+- 새 Claude 계정으로 옮기면서 HANDOFF.md 작성
+- 배포: `npm run joripspace:deploy -- --label "검색 별칭을 관리자 페이지로"` → dep_mx2vzckcd8bxsj0y success (worker.js 3.9MB 경고만)
+- 운영 확인(첫 화면 1번만 받음): `#mz-data`에 9개 음식·별칭 11개. 390px에서 `두바이쫀득쿠키` → 두바이 쫀득 쿠키, `설빙` → 설빙 각 1개, 콘솔 오류 0, 가로 스크롤 없음
+- 휴대폰으로 관리자 로그인 → 목록 화면 정상, 임시저장 음식 고쳐서 저장 확인(1차 관리자 페이지 마지막 확인 끝)
+- 정리: 안 쓰는 옛 아이콘(icon3-*, icon4-*, icons3/4.png, *_1.png)과 옛 서버 코드 `server/` 지움(코드에서 쓰는 곳 없음 확인, 지운 뒤 빌드 정상). 검증용 diff 3개 삭제. `Claude outputs/design-links-02.md` → 맨 위 폴더로 옮김
+- 이전 계정에만 있던 설계서(design-00, search, mobile, font-06, icon-05, comics-01)는 이 PC에 없음
+- 설계·개발·검증 방 3개 새 계정에서 다시 만듦(검증 방은 Sonnet)
+- 메모: 발행된 음식은 임시저장 버튼이 없음. [변경 내용 발행]을 누르면 바로 사이트에 반영되니 시험은 임시저장 음식으로
+
 ## 다음에 할 일
 - [ ] GitHub 토큰 `meogeobwat-push-1125` Regenerate로 새 값 받기(노출됨), 안 쓰는 `meogeobwat-push` 토큰 Delete
+- [ ] 관리자 2차 다음 차례: 유행분석 분류 `TR_TYPES`, `TR_LIFE`, `TR_CVS_ALL` (HANDOFF.md 3장 표 순서대로, design-alias.md 9장 공통 규칙)
+- [ ] 12월 요청 수 확인: `npx --yes @joripspace/cli@latest usage-summary --project mukubowzip --from 2026-12-01 --to 2026-12-31`
 - [ ] 교안 2부: [설계] 방에서 모바일 화면 점검(360/390/430px)부터 시작
-- [ ] 관리자 페이지(design-admin.md) — Supabase 화면에서 사용자가 직접 해야 하는 단계부터
 - [ ] 유행의 파생 카드 출처 11개 받기
 - [ ] 실제 아이폰: 먹어봄체·새 아이콘(홈 화면 추가)·탭 줄 밀기·검색 입력창 확대 안 되는지
 - [ ] 설계 방에 구조 문서(design-00) 갱신 요청: icon5, 먹어봄체 fonts/, 검색 화면, 모바일 글자 기준
+
+## 2026-11-30 — 세컷만화 6개 추가·배포 (design-comics-11.md)
+- 받은 그림 11장 중 3장은 기존 만화(dbc·yaj·btr)와 같아 제외
+- 검증에서 ysc(매일우유·다른 편의점), pnm(남북회담에 서양인) 제외 → 새 만화 6개(gpb·dgc·sts·ygw·crf·pkb)
+- 커밋 a057f83, 배포 6번 dep_mx2ynxh5pmzrpc8e success (직전 5번 dep_mx2vzckcd8bxsj0y), worker.js 4.8MB
+- 운영 확인: 만화 12개, 360/390/430px·PC 이상 없음, 콘솔 오류 없음
+
+### 다음에 할 일
+- [ ] ysc·pnm 만화 다시 만들기
+- [ ] sts(실존 인물 대사, '이야깃거리' 맞춤법), pkb(거래 가격 출처), crf(크로플 그림 없음) 보완
+- [ ] 커밋 대기 중인 옛 파일 삭제 27개 커밋하기
+- [ ] 첫 화면 용량·재방문 캐시(ETag) 개선 검토
