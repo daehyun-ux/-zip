@@ -10,3 +10,6 @@ dist/
 # 내 PC 테스트용 (wrangler)
 .dev.vars
 .wrangler/
+
+# 만화 원본 그림 (GitHub에 올리지 않음)
+comic-inbox/
