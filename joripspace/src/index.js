@@ -55,8 +55,9 @@ for (const [path, [body, type, cache]] of Object.entries(files)) {
 // 만화·사진 그림 (design-final-fixes.md 4-5): ?v가 그림 내용과 맞을 때만 1년 immutable, 아니면 1일.
 // If-None-Match가 ETag와 맞으면(W/ 무시, 여러 개·* 허용) 본문 없이 304.
 app.get("/media/:name", (c) => {
-  const m = MEDIA[c.req.param("name")];
-  if (!m) return c.text("Not found", 404);
+  const name = c.req.param("name");
+  if (!Object.hasOwn(MEDIA, name)) return c.text("Not found", 404); // constructor·__proto__ 같은 이름이 500 나지 않게
+  const m = MEDIA[name];
   const [body, sha1] = m;
   const etag = `"${sha1}"`;
   const headers = {
@@ -71,7 +72,20 @@ app.get("/media/:name", (c) => {
   return c.body(body, 200, headers);
 });
 
-app.notFound((c) => c.text("Not found", 404));
+// 없는 주소: 사이트 색·폰트로 꾸민 작은 404 화면 (design-qa-21 19번). 폰트는 사이트가 이미 받은 /fonts/ 파일이라 새 요청이 거의 없음
+// 그림 주소(/images/, /media/)는 화면이 아니라 그림 자리라 글자로 둠
+const NOT_FOUND_HTML = `<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>404 · 먹어봤.zip</title>
+<style>@font-face{font-family:"Meogeobom";font-weight:800;font-display:swap;src:url(/fonts/meogeobom-800.woff2) format("woff2")}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#FFF8F2;color:#1B1A19;font-family:"Meogeobom",-apple-system,"Apple SD Gothic Neo","Noto Sans KR",system-ui,sans-serif;text-align:center}
+main{padding:0 20px;width:100%;max-width:420px;box-sizing:border-box}h1{margin:0;font-size:72px;font-weight:800;color:#FF5A36;line-height:1}
+p{margin:14px 0 28px;font-size:17px;font-weight:800;color:#6E6A64}
+a{display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:16px;background:#FF5A36;color:#fff;font-size:17px;font-weight:800;text-decoration:none}</style></head>
+<body><main><h1>404</h1><p>찾는 파일이 이 압축 파일 안에 없어.</p><a href="/">처음으로</a></main></body></html>`;
+app.notFound((c) => {
+  if (/^\/(images|media)\//.test(c.req.path)) return c.text("Not found", 404);
+  return c.html(NOT_FOUND_HTML, 404, { "Cache-Control": "no-store" });
+});
 
 // 예상 못 한 오류: 요청 내용·쿠키는 기록하지 않고 오류 번호만 남김
 app.onError((err, c) => {

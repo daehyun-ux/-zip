@@ -205,6 +205,9 @@ h2.h{font-size:28px;font-weight:900;letter-spacing:-.8px;margin:4px 0 0;text-wra
 .body-text{font-size:16px;line-height:1.75;color:#2E2C2A;margin:0}
 .big-icon{width:120px;height:120px;margin:4px auto 14px;display:block}
 .points{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+/* 만화 없는 음식의 '왜 유행?': 만화와 같은 틀(둥근 테두리 카드 안 1·2·3 칸) (design-qa-21 16번) */
+.points.cm{border:2px solid var(--ink);border-radius:14px;padding:8px;background:var(--tint);gap:8px}
+.points.cm li{border:2px solid var(--ink);border-radius:12px}
 .points li{background:var(--paper);border-radius:16px;padding:14px 16px 14px 14px;display:flex;gap:12px;font-size:15px;line-height:1.6}
 .points li i{font-style:normal;font-family:var(--f-mono);font-weight:700;color:var(--acc);flex-shrink:0;width:22px;height:22px;border-radius:7px;background:var(--acc-soft);font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:2px}
 .now-card{background:var(--paper);border-radius:20px;padding:18px}
@@ -711,7 +714,7 @@ body{word-break:keep-all;overflow-wrap:break-word}
 .nonprofit{margin:0 0 12px;font-size:11.5px;color:var(--mute)}
 
 /* 세컷만화 */
-.comic{margin:0}
+.comic{margin:0;background:var(--tint);border-radius:14px} /* 그림이 뜨기 전 자리표시 (design-qa-21 17번) */
 .comic img{display:block;width:100%;height:auto;border-radius:14px}
 
 /* 유행 연결하기 v2 */
@@ -2144,7 +2147,7 @@ function root(){
   const el=mount(`
    <div class="top"><button class="back" id="home" aria-label="처음 화면">←</button><div class="path">먹어봤.zip /</div><button class="sr-open" id="srOpen" aria-label="음식 파일 검색"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M15.5 15.5 21 21" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
    <h2 class="h">압축 해제 완료</h2>
-   <p class="sub" style="margin:6px 0 0">${SHOW_CULTURE?"폴더가 두 개 나왔어. 어디부터 열어볼래?":"음식 폴더가 나왔어. 연도별로 하나씩 열어봐!"}</p>
+   <p class="sub" style="margin:6px 0 0">${SHOW_CULTURE?"폴더가 두 개 나왔어. 어디부터 열어볼래?":"폴더가 나왔어. 하나씩 열어봐!"}</p>
    <div class="cats">${CAT_KEYS.map(c=>{const d=doneIn(c);return `
     <button class="cat ${c}" data-c="${c}"><span class="f-back"></span><span class="f-paper a"></span><span class="f-paper b"></span><span class="f-front">
       <span class="mono" style="font-size:12px;opacity:.85">/${CATS[c].name}</span>
@@ -2200,8 +2203,8 @@ const TR_TYPES=[
 ].map(t=>Object.assign(t,{ids:t.ids.split(" ")}));
 const TR_LIFE=[
   {k:"stay",n:"일상에 남았다",d:"정식 제품이 되거나, 맛 하나가 '장르'처럼 이어졌다는 기록이 있어.",ids:"jjp cpb kbk sts mlt crf rtb zro pkb ysc mtk yaj mch"},
-  {k:"fade",n:"식었다",d:"매출·매장이 줄었다는 기록이 있거나, 다음 유행에 자리를 넘겼어.",ids:"hbc bhi sbg shr cst hdb thl dbc cbs dzk jcy"},
-  {k:"live",n:"아직 진행 중",d:"2026년에 시작돼 끝을 말하기 이른 유행이야.",ids:"hjs btt bdb"},
+  {k:"fade",n:"식었다",d:"매출·매장이 줄었다는 기록이 있거나, 다음 유행에 자리를 넘겼어.",ids:"hbc bhi sbg shr cst hdb thl dbc cbs dzk jcy bdb"},
+  {k:"live",n:"아직 진행 중",d:"2026년에 시작돼 끝을 말하기 이른 유행이야.",ids:"hjs btt"},
   {k:"open",n:"그 뒤는 기록 밖",d:"유행 당시 기사까지만 확인했어. 남았는지 식었는지는 단정하지 않을게.",ids:"jjw hdg sbb pnm smc dgj dgc gpb dnt ygw bgl btr twc"}
 ].map(t=>Object.assign(t,{ids:t.ids.split(" ")}));
 /* 시기별 비교: 3시기 × 지표. 편의점 상품 = 편의점이 그 유행 상품을 따로 만들어 판 경우 */
@@ -2259,9 +2262,9 @@ function trend(){
      <div class="an-era" role="table" aria-label="시기별 비교"><div class="an-er" role="row"><span role="columnheader"></span>${[...TR_ERAS].reverse().map(e=>`<span class="mono" role="columnheader" aria-label="${e.n}년">${e.a}~${String(e.b).slice(2)}</span>`).join("")}</div>
       ${rows.map(([n,ids])=>`<div class="an-er" role="row"><span role="rowheader">${n}</span>${[...TR_ERAS].reverse().map(e=>{const c=ids.filter(id=>inEra(id,e)).length,t=eraN(e);return `<span role="cell" aria-label="${t}개 중 ${c}개"><b class="mono">${c}<small>/${t}</small></b><i style="--h:${Math.round(c/t*100)}%"></i></span>`}).join("")}</div>`).join("")}</div>
      <ol class="an-steps">
-      <li><span class="mono">2022~2026</span><b>편의점 속도전</b><p>해외 SNS나 유명인의 게시물에서 시작해, 편의점이 금세 전용 상품으로 내놓았어. 18년 전 예능 장면이 SNS에서 되살아나 ${trName("bdb")}처럼 제철 채소가 유행하기도 했어. 한 유행이 다음 유행을 낳기도 해. ${trName("dbc")}가 식을 무렵 ${trName("dzk")}가 나온 것처럼.</p></li></ol>
+      <li><span class="mono">2022~2026</span><b>편의점 속도전</b><p>해외 SNS나 유명인의 게시물에서 시작해, 편의점이 금세 전용 상품으로 내놓았어. 18년 전 예능 장면이 SNS에서 되살아나 ${trName("bdb")}처럼 제철 채소가 유행하기도 했어. 한 유행이 다음 유행을 낳기도 해. ${trName("dbc")}${josa(trName("dbc"),"이","가")} 식을 무렵 ${trName("dzk")}${josa(trName("dzk"),"이","가")} 나온 것처럼.</p></li>
       <li><span class="mono">2018~2020</span><b>방송과 집콕</b><p>예능 한 장면이나 정상회담 생중계가 유행을 만들었고, 코로나19로 집에 머물면서 ${trName("dgc")}, ${trName("crf")}처럼 집에서 만드는 음식이 퍼졌어.</p></li>
-      <li><span class="mono">2014~2016</span><b>가게 문 앞의 유행</b><p>전문점과 가맹점이 동네마다 빠르게 생겼고, 품절된 과자는 직접 찾아다녀야 했어. ${trName("cst")}처럼 방송 한 번에 무너진 경우도 있었어.</p></li>
+      <li><span class="mono">2014~2016</span><b>가게 문 앞의 유행</b><p>전문점과 가맹점이 동네마다 빠르게 생겼고, 품절된 과자는 직접 찾아다녀야 했어. ${trName("cst")}처럼 방송 한 번에 무너진 경우도 있었어.</p></li></ol>
      <div class="an-find"><span class="an-lab mono">발견 5</span><p>편의점 전용 상품은 ${TR_ERAS.slice(0,2).map(e=>`${e.n}년 ${eraN(e)}개 중 ${TR_CVS.filter(id=>inEra(id,e)).length}개`).join(', ')}였는데, 2022년 이후엔 <b>${eraN(TR_ERAS[2])}개 중 ${TR_CVS.filter(id=>inEra(id,TR_ERAS[2])).length}개</b>야. 줄 서서 사던 유행이 동네 편의점에서 사는 유행으로 바뀌었어.</p></div>
      <div class="an-ext"><span class="an-lab mono">외부 자료 · 2026년 3월</span><p>이투데이도 비슷하게 봤어. 2014~2017년엔 한 유행이 오래 이어졌고, 2018~2020년엔 해마다 대표 메뉴가 바뀌었고, 2022년 이후엔 몇 달 단위의 '초단기 유행'이 반복된다고 정리했어. 이유로는 짧은 영상의 알고리즘, 인플루언서, 편의점과 팝업스토어의 빠른 상품화를 꼽았어.</p>${trExt("이투데이, 2026.3.9","https://v.daum.net/v/20260309142412586")}</div>`}
   ];
@@ -2274,7 +2277,7 @@ function trend(){
     <p class="an-scope">먹어봤.zip이 고른 ${N}개 음식 사례를 분석한 결과야. 한국 음식 유행 전체를 대표하진 않아. 아직 안 연 파일은 <span class="qm" aria-hidden="true">?</span>로 가려 뒀어 (${done} / ${N} 열람).</p></div>
    <div class="folders an-folders">${files.map((x,i)=>`<div class="folder an-file" data-i="${i}">
      <button class="fhead" aria-expanded="false"><span class="ficon"></span><span class="an-ht"><small class="mono">FILE ${x.no} · ${x.q}</small><b>${x.t}</b><span>${x.teaser}</span></span><span class="cnt mono" aria-hidden="true">열기</span></button>
-     <div class="files"><div><div class="an-body">${x.body}</div></div></div></div>`).join("")}</div>
+     <div class="files" inert><div><div class="an-body">${x.body}</div></div></div></div>`).join("")}</div>
    <div class="an-check" id="lk"><span class="an-lab mono">직접 해보기</span><b>요즘 뜨는 그 음식, 누구랑 닮았을까?</b>
     <p>질문 6개에 답하면 ${N}개 유행 중에 <b>가장 닮은 음식</b>을 찾아주고, 그 음식이 어떻게 됐는지로 앞날을 점쳐 봐.</p>
     <div id="lkBox"></div></div>
@@ -2283,8 +2286,8 @@ function trend(){
   el.querySelector("#goFood").onclick=()=>archive("food");
   el.querySelectorAll(".an-file").forEach(fd=>{
     fd.querySelector(".fhead").onclick=()=>{const was=fd.classList.contains("open");
-      el.querySelectorAll(".an-file").forEach(o=>{o.classList.remove("open");o.querySelector(".fhead").setAttribute("aria-expanded","false");o.querySelector(".cnt").textContent="열기"});
-      if(!was){fd.classList.add("open");fd.querySelector(".fhead").setAttribute("aria-expanded","true");fd.querySelector(".cnt").textContent="닫기";
+      el.querySelectorAll(".an-file").forEach(o=>{o.classList.remove("open");o.querySelector(".fhead").setAttribute("aria-expanded","false");o.querySelector(".cnt").textContent="열기";o.querySelector(".files").inert=true});
+      if(!was){fd.classList.add("open");fd.querySelector(".fhead").setAttribute("aria-expanded","true");fd.querySelector(".cnt").textContent="닫기";fd.querySelector(".files").inert=false;
         setTimeout(()=>{const r=fd.getBoundingClientRect();if(r.top<0)window.scrollBy({top:r.top-12,behavior:"smooth"})},320)}};
   });
   el.addEventListener("click",e=>{const b=e.target.closest("[data-id]");if(!b||!byId[b.dataset.id])return;const f=byId[b.dataset.id];S.done[f.id]?record(f):quiz(f)});
@@ -2305,7 +2308,7 @@ function lookalike(box){
   const foods=FOODS.filter(f=>byId[f.id]&&f.cat==="food");
   const vec=id=>LK_Q.map(q=>trType(q[0]).ids.includes(id));
   const start=()=>{ans=[];box.innerHTML=`<div class="lk-start"><input id="lkName" maxlength="14" placeholder="음식 이름 (예: 요즘 그 디저트)" value="${name.replace(/"/g,"")}" aria-label="떠올린 음식 이름"><button class="btn p" id="lkGo">테스트 시작 →</button></div>`;
-    const go=()=>{name=box.querySelector("#lkName").value.trim().replace(/[<>&"]/g,"");ask()};box.querySelector("#lkGo").onclick=go;box.querySelector("#lkName").onkeydown=e=>{if(e.key==="Enter")go()}};
+    const go=()=>{name=box.querySelector("#lkName").value.replace(/[<>&"]/g,"").trim();ask()};box.querySelector("#lkGo").onclick=go;box.querySelector("#lkName").onkeydown=e=>{if(e.key==="Enter")go()}};
   const ask=()=>{const i=ans.length,q=LK_Q[i];
     box.innerHTML=`<div class="lk-q"><div class="lk-bar"><i style="width:${i/LK_Q.length*100}%"></i></div><span class="lk-n mono">Q${i+1} / ${LK_Q.length}</span>
       <div class="lk-emo" aria-hidden="true">${q[2]}</div><b>${name?`${name}, `:""}${q[1]}</b>
@@ -2318,7 +2321,7 @@ function lookalike(box){
       .sort((a,b)=>b.same-a.same||b.both-a.both||b.f.year-a.f.year);
     const top=r[0],g=top.f,lf=trLifeOf(g.id),fate=LK_FATE[lf?lf.k:"open"];
     const shared=LK_Q.filter((q,j)=>ans[j]&&trType(q[0]).ids.includes(g.id)).map(q=>trType(q[0]).n);
-    const who=name||"네가 떠올린 음식";
+    const who=name||"이 음식";
     const art=PHOTOS&&PHOTOS[g.id]?`<img src="${PHOTOS[g.id].src}" alt="">`:ic(g.icon);
     box.innerHTML=`<div class="lk-res"><span class="lk-tag mono">닮은꼴 결과</span>
       <p class="lk-who">${who}${josa(who,"은","는")}</p>
@@ -2361,7 +2364,7 @@ function archive(cat,focusYear){
       <button class="fhead" aria-expanded="${isOpen}" aria-label="${pr[0]===pr[1]?pr[0]+"년":pr[0]+"년부터 "+pr[1]+"년까지"}"><span class="ficon"></span><span class="yr">${periodLabel(pr)}</span>
        <span class="peek">${fs.map(f=>S.done[f.id]?ic(f.icon):`<span class="qm">?</span>`).join("")}</span>
        <span class="cnt">${d} / ${fs.length}</span></button>
-      <div class="files"><div>${fs.length?"":`<p class="yr-empty">아직 파일이 없어</p>`}${fs.map(f=>{const dn=S.done[f.id];return `
+      <div class="files"${isOpen?"":" inert"}><div>${fs.length?"":`<p class="yr-empty">아직 파일이 없어</p>`}${fs.map(f=>{const dn=S.done[f.id];return `
        <button class="file" data-id="${f.id}"><span class="fimg">${dn?ic(f.icon):"?"}</span>
         <span class="fname"><b>${dn?f.name:"아직 안 연 파일"}</b><small>${dn?f.id+"."+(cat==="food"?"food":"clip")+" · "+lab(f,dn.ate):"file_"+fileNo(f)+".???"}</small></span>
         <span class="go">${dn?"기록 보기":"열기 →"}</span></button>`}).join("")}</div></div></div>`}).join("")}</div>
@@ -2372,8 +2375,9 @@ function archive(cat,focusYear){
   el.querySelectorAll(".folder").forEach(fd=>{
     fd.querySelector(".fhead").onclick=()=>{
       const y=+fd.dataset.y,was=fd.classList.contains("open");
-      el.querySelectorAll(".folder").forEach(o=>{o.classList.remove("open");o.querySelector(".fhead").setAttribute("aria-expanded","false")});
-      if(!was){fd.classList.add("open");fd.querySelector(".fhead").setAttribute("aria-expanded","true");openYear=y}else openYear=null;setRoute(`archive/${CUR}${openYear?"/"+openYear:""}`,true);
+      /* 접힌 폴더 안 버튼은 Tab으로 못 가게 inert (design-qa-21 18번) */
+      el.querySelectorAll(".folder").forEach(o=>{o.classList.remove("open");o.querySelector(".fhead").setAttribute("aria-expanded","false");o.querySelector(".files").inert=true});
+      if(!was){fd.classList.add("open");fd.querySelector(".fhead").setAttribute("aria-expanded","true");fd.querySelector(".files").inert=false;openYear=y}else openYear=null;setRoute(`archive/${CUR}${openYear?"/"+openYear:""}`,true);
     };
   });
   el.querySelectorAll(".file").forEach(b=>b.onclick=()=>{const f=byId[b.dataset.id];S.done[f.id]?record(f):quiz(f)});
@@ -2487,7 +2491,7 @@ function confetti(el){
 
 /* 기록 '얼마나 인기?' 탭: 그해 검색 관심도 상위 3개 (팀 조사 엑셀 = 네이버 데이터랩, PC 통합검색, 일간)
    it: [이름, 사이트 음식 id, 기간 평균 지수, 기간 최고값, 최고값 날짜] — 평균 높은 순 */
-const SEARCH={"2014":{"kind":"basis","lead":"2014년은 네이버 데이터랩의 검색어 트렌드 제공 범위에 포함되지 않아, 당시 언론 보도와 사회적 화제성을 바탕으로 대표 유행 음식 3종을 선정했습니다. 별도의 순위는 부여하지 않았습니다.","items":[["허니버터칩","hbc","전국적인 품귀 현상과 SNS 확산, 2014년 한경BUSINESS 히트 상품 식품 부문 1위",[["한경BUSINESS 2014.12.19","https://magazine.hankyung.com/business/amp/202102229168b"]]],["벌집 아이스크림","bhi","벌집을 활용한 이색 디저트의 등장과 꿀을 활용한 식품 소비 트렌드 확산",[["한국경제 2014.5.16","https://www.hankyung.com/article/2014051680287"],["MBC(다음 뉴스) 2014.5.15","https://v.daum.net/v/20140515204808920"]]],["인절미 빙수","sbg","한국식 디저트의 대중화, 설빙의 2014년 한경BUSINESS 히트 상품 식품 부문 2위",[["한국경제 2014.6.15","https://www.hankyung.com/article/2014061567641"],["한국경제 2014.7.13","https://www.hankyung.com/article/2014071372131"]]]],"foot":"세 지표는 측정 기준이 서로 다르므로 통합 순위를 산정하는 데 사용하지 않고, 개별 음식의 선정 근거로만 활용했습니다."},"2016":{"kind":"basis","lead":"2016년은 네이버 데이터랩 검색어 트렌드가 2016년 1월부터 제공되어 다른 해와 같은 기간으로 비교할 수 없어, 당시 언론 보도와 사회적 화제성을 바탕으로 대표 유행 음식 3종을 선정했습니다. 별도의 순위는 부여하지 않았습니다.","items":[["대왕카스테라","cst","대만식 대왕카스테라 매장이 동네마다 빠르게 늘어나며 줄 서서 사 먹는 길거리 간식이 됨",[["위클리오늘 2017.3.12","http://www.weeklytoday.com/news/articleView.html?idxno=54987"],["한국경제(다음 뉴스) 2017.3.20","https://v.daum.net/v/20170320191503917"]]],["초코파이 바나나","cpb","초코파이 42년 만의 첫 자매 제품, 출시 직후 품귀 현상과 생산라인 확장",[["머니위크 2016.4.11","https://www.sidae.com/article/2016041109048098597"],["부산일보 2016.3.31","https://mobile.busan.com/view/busan/view.php?code=20160331000230"]]],["쥬씨 생과일주스","jcy","1500원대 대용량 생과일주스로 '가성비 음료' 시장을 열고 가맹점이 빠르게 늘어남",[["비즈워치(다음 뉴스) 2025.9.5","https://v.daum.net/v/20250905082947616"],["아시아경제 2016.11.1","https://view.asiae.co.kr/article/2016110111003390592"]]]],"foot":"음식별 근거는 측정 기준이 서로 다르므로 통합 순위를 산정하는 데 사용하지 않고, 개별 음식의 선정 근거로만 활용했습니다."},"2018":{"p":["2017-12-01","2018-12-31"],"n":396,"src":"12월 다시 조회","u":"https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_554ddfc9057699518ff8c91d958fbf98","it":[["샤인머스켓","smc",0.5,46.9,"2018-12-09"],["평양냉면","pnm",0.46,100,"2018-04-27"],["소떡소떡","sts",0.24,24,"2018-04-09"],["마라탕",null,0.24,0.9,"2018-06-12"],["흑당 버블티",null,0,0,"2018-12-28"]]},"2020":{"p":["2019-12-01","2020-12-31"],"n":397,"u":"https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_dcfa7d09f776c3b7f6ee2685ad496fe2","it":[["뚱카롱",null,3.76,13.5,"2020-03-10"],["달고나커피","dgc",3.31,100,"2020-03-20"],["크로플","crf",2.68,29.9,"2020-10-10"],["달고나",null,1.34,6.1,"2020-09-09"],["탕후루",null,0.74,14,"2020-12-14"]]},"2022":{"p":["2021-12-01","2022-12-31"],"n":396,"u":"https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_35103379424a2eeaf06aafafef4854ab","it":[["포켓몬빵","pkb",16.42,100,"2022-03-14"],["카이막",null,1.43,6,"2022-07-11"],["베이글",null,0.71,5.1,"2022-06-14"],["당당치킨",null,0.31,0.7,"2021-12-24"],["연세우유크림빵","ysc",0.09,1.1,"2022-07-06"]]},"2024":{"p":["2023-12-01","2024-12-31"],"n":397,"u":"https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_fb9eaa151b90f0195546e221c7a614e7","it":[["요아정","yaj",7.65,37.4,"2024-08-06"],["두바이 초콜릿","dbc",6.8,100,"2024-07-09"],["탕후루",null,1.02,8.8,"2024-01-17"],["밤 티라미수","btr",0.99,17.3,"2024-10-10"],["푸딩",null,0.43,0.8,"2024-04-08"]]},"2026":{"p":["2025-12-01","2026-11-01"],"n":336,"u":"https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_d645d3c893296d04ef24f7683145e210","it":[["두바이 쫀득 쿠키","dzk",9.05,100,"2026-01-12"],["한정선","hjs",5.7,35.2,"2026-09-23"],["봄동비빔밥","bdb",1.15,20.8,"2026-03-05"],["피자설기",null,1.02,19.2,"2026-09-09"],["버터떡",null,0.56,14.1,"2026-03-11"]]}};
+const SEARCH={"2014":{"kind":"basis","lead":"2014년은 네이버 데이터랩의 검색어 트렌드 제공 범위에 포함되지 않아, 당시 언론 보도와 사회적 화제성을 바탕으로 대표 유행 음식 3종을 선정했습니다. 별도의 순위는 부여하지 않았습니다.","items":[["허니버터칩","hbc","전국적인 품귀 현상과 SNS 확산, 2014년 한경BUSINESS 히트 상품 식품 부문 1위",[["한경BUSINESS 2014.12.19","https://magazine.hankyung.com/business/amp/202102229168b"]]],["벌집 아이스크림","bhi","벌집을 활용한 이색 디저트의 등장과 꿀을 활용한 식품 소비 트렌드 확산",[["한국경제 2014.5.16","https://www.hankyung.com/article/2014051680287"],["MBC(다음 뉴스) 2014.5.15","https://v.daum.net/v/20140515204808920"]]],["인절미 빙수","sbg","한국식 디저트의 대중화, 설빙의 2014년 한경BUSINESS 히트 상품 식품 부문 2위",[["한국경제 2014.6.15","https://www.hankyung.com/article/2014061567641"],["한국경제 2014.7.13","https://www.hankyung.com/article/2014071372131"]]]],"foot":"세 지표는 측정 기준이 서로 다르므로 통합 순위를 산정하는 데 사용하지 않고, 개별 음식의 선정 근거로만 활용했습니다."},"2016":{"kind":"basis","lead":"2016년은 네이버 데이터랩 검색어 트렌드가 2016년 1월부터 제공되어 다른 해와 같은 기간으로 비교할 수 없어, 당시 언론 보도와 사회적 화제성을 바탕으로 대표 유행 음식 3종을 선정했습니다. 별도의 순위는 부여하지 않았습니다.","items":[["대왕카스테라","cst","대만식 대왕카스테라 매장이 동네마다 빠르게 늘어나며 줄 서서 사 먹는 길거리 간식이 됨",[["위클리오늘 2017.3.12","http://www.weeklytoday.com/news/articleView.html?idxno=54987"],["한국경제(다음 뉴스) 2017.3.20","https://v.daum.net/v/20170320191503917"]]],["초코파이 바나나","cpb","초코파이 42년 만의 첫 자매 제품, 출시 직후 품귀 현상과 생산라인 확장",[["시대신문 2016.4.11","https://www.sidae.com/article/2016041109048098597"],["부산일보 2016.3.31","https://mobile.busan.com/view/busan/view.php?code=20160331000230"]]],["쥬씨 생과일주스","jcy","1500원대 대용량 생과일주스로 '가성비 음료' 시장을 열고 가맹점이 빠르게 늘어남",[["비즈워치(다음 뉴스) 2025.9.5","https://v.daum.net/v/20250905082947616"],["아시아경제 2016.11.1","https://view.asiae.co.kr/article/2016110111003390592"]]]],"foot":"음식별 근거는 측정 기준이 서로 다르므로 통합 순위를 산정하는 데 사용하지 않고, 개별 음식의 선정 근거로만 활용했습니다."},"2018":{"p":["2017-12-01","2018-12-31"],"n":396,"src":"12월 다시 조회","u":"https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_554ddfc9057699518ff8c91d958fbf98","it":[["샤인머스켓","smc",0.5,46.9,"2018-12-09"],["평양냉면","pnm",0.46,100,"2018-04-27"],["소떡소떡","sts",0.24,24,"2018-04-09"],["마라탕",null,0.24,0.9,"2018-06-12"],["흑당 버블티",null,0,0,"2018-12-28"]]},"2020":{"p":["2019-12-01","2020-12-31"],"n":397,"u":"https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_dcfa7d09f776c3b7f6ee2685ad496fe2","it":[["뚱카롱",null,3.76,13.5,"2020-03-10"],["달고나커피","dgc",3.31,100,"2020-03-20"],["크로플","crf",2.68,29.9,"2020-10-10"],["달고나",null,1.34,6.1,"2020-09-09"],["탕후루",null,0.74,14,"2020-12-14"]]},"2022":{"p":["2021-12-01","2022-12-31"],"n":396,"u":"https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_35103379424a2eeaf06aafafef4854ab","it":[["포켓몬빵","pkb",16.42,100,"2022-03-14"],["카이막",null,1.43,6,"2022-07-11"],["베이글",null,0.71,5.1,"2022-06-14"],["당당치킨",null,0.31,0.7,"2021-12-24"],["연세우유크림빵","ysc",0.09,1.1,"2022-07-06"]]},"2024":{"p":["2023-12-01","2024-12-31"],"n":397,"u":"https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_fb9eaa151b90f0195546e221c7a614e7","it":[["요아정","yaj",7.65,37.4,"2024-08-06"],["두바이 초콜릿","dbc",6.8,100,"2024-07-09"],["탕후루",null,1.02,8.8,"2024-01-17"],["밤 티라미수","btr",0.99,17.3,"2024-10-10"],["푸딩",null,0.43,0.8,"2024-04-08"]]},"2026":{"p":["2025-12-01","2026-11-01"],"n":336,"u":"https://datalab.naver.com/keyword/trendResult.naver?hashKey=N_d645d3c893296d04ef24f7683145e210","it":[["두바이 쫀득 쿠키","dzk",9.05,100,"2026-01-12"],["한정선","hjs",5.7,35.2,"2026-09-23"],["봄동비빔밥","bdb",1.15,20.8,"2026-03-05"],["피자설기",null,1.02,19.2,"2026-09-09"],["버터떡",null,0.56,14.1,"2026-03-11"]]}};
 /* 순위로만 설명: 가려진 음식 이름이 글에서 새지 않게 */
 const SEARCH_NOTE={"2018":"1위와 2위의 평균은 거의 같아. 2위는 4월 27일 하루에 기간 최고점(100)을 찍고 다음 날 13까지 내려왔고, 1위는 12월 9일(46.9)과 15일(37.7)에 크게 올랐어. 3위는 4월 9일에 가장 높았어(24.0).","2020":"1위는 평균이 가장 높았어. 2위는 3월 20일 기간 최고점(100)을 찍으며 한꺼번에 몰렸고, 3위는 하반기인 10월에 가장 높았어.","2022":"1위의 평균이 2위보다 10배 넘게 높았어. 1위의 기간 최고점은 3월 14일이야.","2024":"1위가 2위를 근소하게 앞섰어. 하루 최고점은 2위(7월 9일, 100)가 훨씬 높았지만, 1위는 최고점(8월 6일, 37.4)이 낮아도 평균이 더 높았어. 그만큼 오래 꾸준히 검색됐다는 뜻이야.","2026":"1위는 1월 12일에 기간 최고점(100)을 찍은 뒤 내려왔고, 2위는 9월 23일에 가장 높았어(35.2). 3위는 3월 5일에 가장 높았어(20.8). 2026년 데이터는 11월 1일까지라 한 해 전체 값이 아니야."};
 /* 2014·2016: 네이버 데이터랩으로 같은 기간 비교가 안 돼서 그래프 대신 선정 근거 (design-final-fixes.md 4-3). 번호 없음, 안 연 파일은 가림 */
@@ -2515,24 +2519,26 @@ function searchChart(f){
 /* ===== 기록 '유행 연결하기' 탭 =====
    직접 이어진 유행(각 파일 기록에 나온 관계)만 손으로 적음. 문장은 상대 음식 이름을 말하지 않음(안 연 파일 스포일러 방지) */
 const LINKS=[
-  ["dbc","dzk","후속편","인기가 식은 뒤, 이 디저트의 속재료가 2025년 말 새 쿠키로 다시 유행했어.","뿌리가 된 유행","두쫀쿠 속재료는 이 2024년 디저트에서 왔어. 그 인기가 식을 무렵 두쫀쿠가 태어났어."],
+  ["dbc","dzk","후속편","두바이 초콜릿 인기가 식은 뒤, 그 속재료로 만든 새 쿠키가 2025년 말 다시 유행했어.","뿌리가 된 유행","두쫀쿠 속재료는 이 2024년 디저트에서 왔어. 그 인기가 식을 무렵 두쫀쿠가 태어났어."],
   ["dzk","hjs","다음 바통","2026년 가을, 두쫀쿠 뒤를 이은 또 다른 쫀득한 간식이야.","앞선 유행","이 찹쌀떡보다 먼저 2026년 초를 휩쓴 쫀득한 간식이야."],
   ["dzk","bdb","'다음 유행'","2026년 2월, 언론이 두쫀쿠 다음 유행으로 꼽은 제철 음식이야.","먼저 뜬 유행","2026년 초를 먼저 휩쓴 디저트야. 봄동비빔밥은 이 디저트의 '다음 유행'으로 불렸어."],
-  ["hjs","yaj","따라 나온 메뉴","이 찹쌀떡 유행에 맞춰 한 디저트 브랜드도 요거트 찹쌀떡을 내놨어.","브랜드의 새 메뉴","2026년 쫀득한 간식 유행에 맞춰 이 브랜드도 신메뉴를 냈어."],
+  ["hjs","yaj","따라 나온 메뉴","이 찹쌀떡 유행에 맞춰 한 디저트 브랜드도 요거트 찹쌀떡을 내놨어.","브랜드의 새 메뉴","2026년 쫀득한 간식 유행에 맞춰 이 브랜드도 신메뉴를 냈어.",true],
   ["btr","ysc","레시피 재료","밤 티라미수 레시피에 이 편의점 빵이 들어가서 매출이 다시 늘었어.","다시 뜬 계기","2024년 한 방송 레시피의 재료로 쓰이며 이 빵 매출이 다시 늘었어."],
   ["bhi","cst","같은 방송, 같은 결말","3년 뒤 같은 고발 프로그램 방송 뒤 급격히 꺾인 또 다른 디저트 가게야.","같은 방송, 같은 결말","3년 전 같은 고발 프로그램 방송 뒤 꺾인 디저트 가게가 있었어."],
   ["sbg","jcy","여름 강자","여름엔 잘 팔리고 겨울엔 고민이던 또 다른 프랜차이즈야.","여름 강자","여름엔 잘 팔리고 겨울엔 고민이던 또 다른 프랜차이즈야."]
 ];
-function linksOf(f){const out=[];LINKS.forEach(([a,b,la,ta,lb,tb])=>{if(a===f.id&&byId[b])out.push({id:b,l:la,t:ta});if(b===f.id&&byId[a])out.push({id:a,l:lb,t:tb})});return out}
+/* 7번째 칸 true = b가 a를 따라 나온 것 → a 화면의 진화 순서에서 연도와 상관없이 a 뒤에 둠 (design-qa-21 7번) */
+function linksOf(f){const out=[];LINKS.forEach(([a,b,la,ta,lb,tb,late])=>{if(a===f.id&&byId[b])out.push({id:b,l:la,t:ta,late:!!late});if(b===f.id&&byId[a])out.push({id:a,l:lb,t:tb})});return out}
 function linkChip(id){const g=byId[id],dn=S.done[id];return `<button class="lk-file ${dn?"on":""}" data-id="${id}" aria-label="${dn?g.name+" 기록 보기":g.year+"년 아직 안 연 파일 열기"}">${dn?ic(g.icon):`<span class="qm" aria-hidden="true">?</span>`}<span><b>${dn?g.name:"아직 안 연 파일"}</b><small>${g.year} · ${dn?"기록 보기":"열어서 확인"} →</small></span></button>`}
 /* 유행 연결하기: 네이버 데이터랩 일간 지수(팀 엑셀)로 만든 곡선. 각자 정점 날짜에 맞춰 -120~+120일, 4일 간격, 7일 이동평균, 각자 정점=100
    지속 기간 = 7일 평균이 정점의 1/4 이상으로 이어진 날 수(정점 앞뒤 연속 구간) */
-const CURVE={"dzk":{"pk":"2026-01-13","a":"2025-12-14","b":"2026-02-08","days":57,"open0":false,"open1":false,"end":"2026-11-01","pts":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,12,17,22,32,37,35,44,48,68,86,100,85,66,58,52,37,29,21,14,10,14,11,8,8,8,8,6,5,4,4,4,3,3,3,2,2,2,2,2,2,2]},"hjs":{"pk":"2026-09-20","a":"2026-08-08","b":"2026-11-01","days":86,"open0":false,"open1":true,"end":"2026-11-01","pts":[15,12,10,10,12,11,10,10,10,10,11,13,13,11,11,13,14,17,21,24,30,26,33,44,48,53,64,77,82,90,100,77,70,71,65,76,90,86,85,84,76,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},"bdb":{"pk":"2026-03-02","a":"2026-02-20","b":"2026-03-21","days":30,"open0":false,"open1":false,"end":"2026-11-01","pts":[null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,2,4,9,8,13,57,97,100,99,77,57,39,23,15,8,5,3,3,2,2,1,1,1,1,1,1,1,1,0,1,1,0,0,0,0,0,0,0]},"pkb":{"pk":"2022-03-13","a":"2022-02-23","b":"2022-05-29","days":96,"open0":false,"open1":false,"end":"2022-12-31","pts":[null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,37,54,81,91,100,93,87,81,64,67,79,67,58,52,49,46,40,29,26,31,33,33,29,28,23,19,19,23,25,21,18,16,16,19,19]},"ysc":{"pk":"2022-07-09","a":"2022-06-14","b":"2022-08-11","days":59,"open0":false,"open1":false,"end":"2022-12-31","pts":[13,8,6,7,7,7,8,8,10,8,10,12,11,7,7,11,11,12,15,13,11,12,15,16,26,33,30,33,31,79,100,54,39,33,36,39,29,28,31,24,23,27,26,23,23,24,24,23,35,47,42,34,37,44,51,54,47,40,33,34,34]},"dgc":{"pk":"2020-03-17","a":"2020-02-28","b":"2020-04-12","days":45,"open0":false,"open1":false,"end":"2020-12-31","pts":[null,null,null,null,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,1,0,1,2,8,65,90,80,75,100,85,40,35,32,44,38,22,63,62,15,11,9,9,9,9,8,7,6,5,5,5,4,4,5,4,4,3,3,3,2]},"crf":{"pk":"2020-10-13","a":"2020-07-08","b":"2020-12-31","days":177,"open0":false,"open1":true,"end":"2020-12-31","pts":[23,25,23,28,28,23,25,31,35,40,42,41,45,49,56,55,48,56,61,58,55,56,58,54,50,49,40,28,43,91,100,53,57,57,55,59,66,64,55,49,50,49,50,48,49,51,51,46,36,36,null,null,null,null,null,null,null,null,null,null,null]},"sts":{"pk":"2018-04-11","a":"2018-04-06","b":"2018-04-12","days":7,"open0":false,"open1":false,"end":"2018-12-31","pts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,7,95,100,12,10,21,21,9,10,11,9,8,6,6,6,5,5,5,4,4,4,4,5,5,7,7,6,5,5,4,4,4,4]},"dbc":{"pk":"2024-07-09","a":"2024-06-10","b":"2024-08-17","days":69,"open0":false,"open1":false,"end":"2024-12-31","pts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,13,14,17,24,26,28,28,25,27,33,46,73,100,64,56,49,43,36,35,36,33,26,25,27,24,25,25,24,21,11,10,14,12,9,9,8,9,8,8,8,8,7,7]},"yaj":{"pk":"2024-08-06","a":"2024-05-28","b":"2024-10-25","days":151,"open0":false,"open1":false,"end":"2024-12-31","pts":[12,13,15,14,14,12,13,15,16,16,16,17,17,35,47,51,51,45,42,38,46,58,59,61,63,69,84,78,69,79,100,88,73,74,78,68,61,59,56,46,30,31,40,37,27,29,30,38,44,32,25,25,23,21,20,18,19,19,17,16,14]},"btr":{"pk":"2024-10-13","a":"2024-10-04","b":"2024-11-08","days":36,"open0":false,"open1":false,"end":"2024-12-31","pts":[3,4,4,4,4,4,4,4,4,4,3,4,4,3,3,3,2,3,3,3,3,4,3,2,2,3,3,21,49,79,100,88,60,51,41,36,29,23,20,15,13,11,9,8,7,7,7,7,6,5,null,null,null,null,null,null,null,null,null,null,null]}};
+const CURVE={"dzk":{"pk":"2026-01-13","a":"2025-12-14","b":"2026-02-08","days":57,"open0":false,"open1":false,"end":"2026-11-01","pts":[null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,12,17,22,32,37,35,44,48,68,86,100,85,66,58,52,37,29,21,14,10,14,11,8,8,8,8,6,5,4,4,4,3,3,3,2,2,2,2,2,2,2]},"hjs":{"pk":"2026-09-20","a":"2026-08-08","b":"2026-11-01","days":86,"open0":false,"open1":true,"end":"2026-11-01","pts":[15,12,10,10,12,11,10,10,10,10,11,13,13,11,11,13,14,17,21,24,30,26,33,44,48,53,64,77,82,90,100,77,70,71,65,76,90,86,85,84,76,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]},"bdb":{"pk":"2026-03-02","a":"2026-02-20","b":"2026-03-21","days":30,"open0":false,"open1":false,"end":"2026-11-01","pts":[null,null,null,null,null,null,null,null,0,0,0,0,0,0,0,0,0,1,1,1,1,1,1,2,4,9,8,13,57,97,100,99,77,57,39,23,15,8,5,3,3,2,2,1,1,1,1,1,1,1,1,0,1,1,0,0,0,0,0,0,0]},"pkb":{"pk":"2022-03-13","a":"2022-02-23","b":"2022-05-29","days":96,"open0":false,"open1":false,"end":"2022-12-31","pts":[null,null,null,null,null,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,17,37,54,81,91,100,93,87,81,64,67,79,67,58,52,49,46,40,29,26,31,33,33,29,28,23,19,19,23,25,21,18,16,16,19,19]},"ysc":{"pk":"2022-07-09","a":"2022-06-14","b":"2022-08-11","days":59,"open0":false,"open1":false,"end":"2022-12-31","pts":[13,8,6,7,7,7,8,8,10,8,10,12,11,7,7,11,11,12,15,13,11,12,15,16,26,33,30,33,31,79,100,54,39,33,36,39,29,28,31,24,23,27,26,23,23,24,24,23,35,47,42,34,37,44,51,54,47,40,33,34,34]},"dgc":{"pk":"2020-03-17","a":"2020-02-28","b":"2020-04-12","days":45,"open0":false,"open1":false,"end":"2020-12-31","pts":[null,null,null,null,0,0,0,0,0,0,0,1,1,1,1,0,0,0,0,0,0,1,0,1,2,8,65,90,80,75,100,85,40,35,32,44,38,22,63,62,15,11,9,9,9,9,8,7,6,5,5,5,4,4,5,4,4,3,3,3,2]},"crf":{"pk":"2020-10-13","a":"2020-07-08","b":"2020-12-31","days":177,"open0":false,"open1":true,"end":"2020-12-31","pts":[23,25,23,28,28,23,25,31,35,40,42,41,45,49,56,55,48,56,61,58,55,56,58,54,50,49,40,28,43,91,100,53,57,57,55,59,66,64,55,49,50,49,50,48,49,51,51,46,36,36,null,null,null,null,null,null,null,null,null,null,null]},"sts":{"pk":"2018-04-11","a":"2018-04-06","b":"2018-04-12","days":7,"open0":false,"open1":false,"end":"2018-12-31","pts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,3,7,95,100,12,10,21,21,9,10,11,9,8,6,6,6,5,5,5,4,4,4,4,5,5,7,7,6,5,5,4,4,4,4]},"dbc":{"pk":"2024-07-09","a":"2024-06-10","b":"2024-08-17","days":69,"open0":false,"open1":false,"end":"2024-12-31","pts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,2,5,9,13,14,17,24,26,28,28,25,27,33,46,73,100,64,56,49,43,36,35,36,33,26,25,27,24,25,25,24,21,11,10,14,12,9,9,8,9,8,8,8,8,7,7]},"yaj":{"pk":"2024-08-06","a":"2024-05-28","b":"2024-10-25","days":151,"open0":false,"open1":false,"end":"2024-12-31","pts":[12,13,15,14,14,12,13,15,16,16,16,17,17,35,47,51,51,45,42,38,46,58,59,61,63,69,84,78,69,79,100,88,73,74,78,68,61,59,56,46,30,31,40,37,27,29,30,38,44,32,25,25,23,21,20,18,19,19,17,16,14]},"btr":{"pk":"2024-10-13","a":"2024-10-04","b":"2024-11-08","days":36,"open0":false,"open1":false,"end":"2024-12-31","pts":[3,4,4,4,4,4,4,4,4,4,3,4,4,3,3,3,2,3,3,3,3,4,3,2,2,3,3,21,49,79,100,88,60,51,41,36,29,23,20,15,13,11,9,8,7,7,7,7,6,5,null,null,null,null,null,null,null,null,null,null,null]},"pnm":{"pk":"2018-04-30","a":"2018-04-24","b":"2018-04-30","days":7,"open0":false,"open1":false,"end":"2018-12-31","pts":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,2,2,1,1,1,1,92,100,8,5,5,2,1,1,1,1,2,1,1,1,1,1,1,1,1,2,2,1,1,2,2,1,1,1,1,1,1,1]},"smc":{"pk":"2018-12-12","a":"2018-12-06","b":"2018-12-18","days":13,"open0":false,"open1":false,"end":"2018-12-31","pts":[1,1,1,1,1,2,2,3,4,4,3,4,5,7,8,10,12,12,12,16,17,13,12,11,9,6,4,3,3,58,100,46,3,2,2,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null,null]}};
 const TYPE_IC={new:'<path d="M12 3l1.8 4.6L18.5 9l-4.7 1.6L12 15.2l-1.8-4.6L5.5 9l4.7-1.4z"/><path d="M18.5 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>',
  rare:'<path d="M4 8l8-4 8 4v8l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v8"/>',sns:'<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>',
  star:'<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M8 3l4 3 4-3M10 10l4 2-4 2z"/>',shop:'<path d="M4 10l1.5-5h13L20 10M5 10v9h14v-9M4 10h16M10 19v-5h4v5"/>',
  diy:'<path d="M5 12h11a0 0 0 010 0v2a5 5 0 01-5 5h-1a5 5 0 01-5-5z"/><path d="M16 13h3M8 9c0-2 2-2 2-4M12 9c0-2 2-2 2-4"/>'};
 const TYPE_S={new:"새로운 맛·모양",rare:"품절·한정",sns:"SNS 인증",star:"방송·유명인",shop:"가게 급증",diy:"직접 만들기"};
+const LIFE_END={stay:"지금은 일상에 남은 유행이야.",fade:"지금은 식은 유행이야.",live:"아직 진행 중인 유행이야.",open:"그 뒤 이야기는 아직 기록 밖이야."};
 const TYPE_W={new:"새로운 맛",rare:"구하기 어려움",sns:"SNS 인증",star:"방송·유명인 효과",shop:"빠른 가게 확산",diy:"따라 만들기"};
 const LK_SUM={dzk:"두쫀쿠는 <b>'이국적 재료 + 새로운 식감 + SNS 확산'</b>이라는 반복되는 유행 공식 속에서 태어난 디저트야.",
  hjs:"한정선은 <b>'익숙한 찹쌀떡 + 생과일·요거트 + 줄 서는 가게'</b>로 쫀득한 간식 유행의 바통을 이어받았어.",
@@ -2589,7 +2595,7 @@ function linksHTML(f){
   if(f.cat!=="food")return "";
   Q_CUR=f.id;
   const direct=linksOf(f);
-  const sorted=[...direct.map(x=>x.id),f.id].sort((a,b)=>(byId[a].year-byId[b].year)||(peakOf(a)<peakOf(b)?-1:1));
+  const sorted=[...direct.filter(x=>!x.late).map(x=>x.id),f.id].sort((a,b)=>(byId[a].year-byId[b].year)||(peakOf(a)<peakOf(b)?-1:1)).concat(direct.filter(x=>x.late).map(x=>x.id));
   const before=direct.filter(x=>sorted.indexOf(x.id)<sorted.indexOf(f.id));
   const root=before.sort((a,b)=>sorted.indexOf(b.id)-sorted.indexOf(a.id))[0];
   const myT=trTypesOf(f.id),rootT=root?trTypesOf(root.id).map(t=>t.k):[];
@@ -2597,7 +2603,8 @@ function linksHTML(f){
   const shared=k=>root&&rootT.includes(k);
   const life=trLifeOf(f.id),c=CURVE[f.id];
   const cmp=(root&&CURVE[root.id])?root.id:direct.map(x=>x.id).find(id=>CURVE[id]);
-  const sum=LK_SUM[f.id]||`${f.name}${josa(f.name,"은","는")} <b>'${myT.slice(0,3).map(t=>TYPE_W[t.k]).join(" + ")}'</b>${myT.length?"이 겹치며":"으로"} 뜬 유행이야.${life?` 지금 기록으로는 <b>${life.n}</b>.`:""}`;
+  const ws=myT.slice(0,3).map(t=>TYPE_W[t.k]),wl=ws[ws.length-1];
+  const sum=LK_SUM[f.id]||`${f.name}${josa(f.name,"은","는")} <b>'${ws.join(" + ")}'</b>${ws.length>1?josa(wl,"이","가")+" 겹치며":ws.length?ro(wl):"으로"} 뜬 유행이야.${life?" "+LIFE_END[life.k]:""}`;
   const sec=(n,t,q,body)=>`<section class="lk-sec"><div class="lk-sh"><span class="lk-no">${n}</span><b>${t}</b><span class="lk-q">${q}</span></div>${body}</section>`;
   let n=0;
   return `<div class="lk-hero"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="6"/><path d="M14.5 14.5L20 20"/></svg><div><h3>${f.name}${ro(f.name)} 보는<br><em>유행의 공식</em></h3><p>${f.name}${josa(f.name,"을","를")} 중심으로 이어진 유행과 공통점을 찾아, 음식 유행이 반복되는 패턴을 살펴봐.</p></div></div>
@@ -2606,7 +2613,7 @@ function linksHTML(f){
   ${sec(++n,"유행의 유통기한","유행은 얼마나 오래갈까?",c?`<div class="lf">
      <div class="lf-chart"><div class="lf-lg"><span class="a">${f.name}</span>${cmp?`<span class="b">${lkName(cmp)}</span>`:""}</div>${curveSVG(f,cmp)}</div>
      <div class="lf-card"><span class="lf-h">⏳ ${f.name}의 유행 지속 기간</span><strong>${dur(c)}${c.open1?" 이상":""}</strong>
-      <p>${c.open1?`검색 관심이 ${c.end.slice(5).replace("-","월 ").replace(/^0/,"")}일까지도 높게 이어지고 있어. 아직 진행 중이야.`:`관심이 ${+c.a.slice(5,7)}월에 커지기 시작해 ${+c.pk.slice(5,7)}월에 정점을 찍고 ${+c.b.slice(5,7)}월에 가라앉았어.`}${cmp&&CURVE[cmp]?` <span class="lf-vs">${lkName(cmp)}: ${dur(CURVE[cmp])}${CURVE[cmp].open1?" 이상":""}</span>`:""}</p></div></div>
+      <p>${c.open1?(c.end.endsWith("-12-31")&&+c.end.slice(0,4)<new Date().getFullYear()?"조회 기간(~12월 31일) 끝까지 관심이 이어졌어.":`검색 관심이 ${c.end.slice(5).replace("-","월 ").replace(/^0/,"")}일까지도 높게 이어지고 있어. 아직 진행 중이야.`):`관심이 ${+c.a.slice(5,7)}월에 커지기 시작해 ${+c.pk.slice(5,7)}월에 정점을 찍고 ${+c.b.slice(5,7)}월에 가라앉았어.`}${cmp&&CURVE[cmp]?` <span class="lf-vs">${lkName(cmp)}: ${dur(CURVE[cmp])}${CURVE[cmp].open1?" 이상":""}</span>`:""}</p></div></div>
      <p class="lf-note">7일 평균 검색 관심이 정점의 1/4 이상이던 기간 · 각자 정점=100으로 맞춰 겹침 · 네이버 데이터랩(팀 조사 엑셀)</p>`
    :`<div class="lf-card solo"><span class="lf-h">⏳ 그 뒤의 모습</span><strong>${life?life.n:"기록 밖"}</strong><p>${life?life.d:""} 이 음식은 비교할 일간 검색 데이터가 없어서 기사 기록으로 판단했어.</p></div>`)}
   ${sorted.length>1?sec(++n,"유행의 진화","유행은 어떻게 이어질까?",`<div class="ev">${sorted.map((id,i)=>`${i?`<span class="ev-ar" aria-hidden="true">→</span>`:""}${id===f.id?lkNode(id,"이 음식",true):lkNode(id,(direct.find(x=>x.id===id)||{}).l||"")}`).join("")}</div>
@@ -2664,7 +2671,7 @@ const COMICS={
 };
 /* 음식마다 세컷이 한 장으로 된 그림(팀이 만든 이미지). 그림 안에 컷 설명 글이 들어 있음 */
 function comicHTML(f){const c=COMICS[f.id];
-  return `<figure class="comic"><img src="${c.src}" alt="${f.name} 세컷만화${c.alt?". "+c.alt:""}" width="${c.w}" height="${c.h}" loading="lazy" decoding="async"></figure>`;
+  return `<figure class="comic" style="aspect-ratio:${c.w}/${c.h}"><img src="${c.src}" alt="${f.name} 세컷만화${c.alt?". "+c.alt:""}" width="${c.w}" height="${c.h}" loading="lazy" decoding="async"></figure>`;
 }
 
 /* ===== 기록 '지금은?' 탭 (팀 시안): 제목 · 타임라인 · 숫자 변화. 숫자는 모두 각 음식 now.t / 출처 기사에 있는 것만 ===== */
@@ -2767,7 +2774,7 @@ function record(f){
       ${(()=>{const hs=headSrc(f);return hs?`<a class="scrap scrap-link" href="${hs[1]}" target="_blank" rel="noopener" aria-label="기사 원문 새 탭에서 열기: ${hs[0]}"><small>${f.head.sum?"보도 요약":"기사 스크랩"} · ${f.head.m}</small><p>${f.head.t}</p><span class="scrap-go">기사 원문 보기 <b>↗</b></span></a>`:`<div class="scrap"><small>${f.head.sum?"보도 요약":"기사 스크랩"} · ${f.head.m}</small><p>${f.head.t}</p></div>`})()}
       <div class="stats">${f.stats.map(s=>`<div class="stat t${s[2]} ${s[3]?"wide":""}"><div class="l">${s[0]}</div><div class="v" data-v="${s[1]}">${s[1]}</div></div>`).join("")}</div>
       <p class="note">${f.note}</p>${searchChart(f)}</div>
-    <div class="panel">${COMICS[f.id]?comicHTML(f):`<ul class="points">${f.why.map((w,i)=>`<li><i>${i+1}</i><span>${w}</span></li>`).join("")}</ul>`}</div>
+    <div class="panel">${COMICS[f.id]?comicHTML(f):`<ul class="points cm">${f.why.map((w,i)=>`<li><i>${i+1}</i><span>${w}</span></li>`).join("")}</ul>`}</div>
     <div class="panel">${nowHTML(f)}</div>
     ${f.cat==="food"?`<div class="panel">${linksHTML(f)}</div>`:""}
    </div>
@@ -2833,6 +2840,7 @@ function stats(){
   const exp={food:FOODS.filter(f=>S.done[f.id]&&S.done[f.id].ate==="y").length,culture:CULTURE.filter(f=>S.done[f.id]&&S.done[f.id].ate==="y").length};
   const timed=opened.filter(f=>S.done[f.id].ms!=null);
   const total=timed.reduce((a,f)=>a+S.done[f.id].ms,0);
+  const totalR=timed.reduce((a,f)=>a+Math.max(1,Math.round(S.done[f.id].ms/1000))*1000,0); /* 영수증 합계: 항목마다 반올림한 초를 더함 (design-qa-21 9번) */
   const fast=solved.filter(f=>S.done[f.id].ms!=null).sort((a,b)=>S.done[a.id].ms-S.done[b.id].ms)[0];
   const avgH=opened.length?(opened.reduce((a,f)=>a+S.done[f.id].hints-1,0)/opened.length).toFixed(1):"–";
   const r=(exp.food+exp.culture)/N;
@@ -2844,7 +2852,7 @@ function stats(){
   const sens=opened.length>=MIN?Math.round(opened.reduce((a,f)=>a+sc(f),0)/opened.length*100):null;
   const tier=sens==null?null:sens<=20?"유행 무풍지대":sens<=40?"뒤늦게 아는 편":sens<=60?"평균 한국인":sens<=80?"유행 감별사":"트렌드 레이더";
   const rank2=tier||`측정 중 (${opened.length}/${MIN})`;
-  return {opened,N,solved,exp,total,fast,avgH,rank:rank2,no,sens,MIN};
+  return {opened,N,solved,exp,total,totalR,fast,avgH,rank:rank2,no,sens,MIN};
 }
 function itemSub(f){const d=S.done[f.id];if(!d)return "아직 안 연 파일";
   return `${d.at?fmtD(d.at):"–"} · 본 힌트 ${d.hints-1}/2 · ${fmtT(d.ms)} · ${d.solved?(d.wrong?`정답(오답 ${d.wrong})`:"정답"):"포기"}`}
@@ -2888,11 +2896,11 @@ function result(){
     ${SHOW_CULTURE?`<div class="r-kv"><span>경험한 문화</span><span>${st.exp.culture} / ${CULTURE.length}</span></div>`:""}
     <div class="r-kv"><span>힌트 없이 정답</span><span>${st.opened.filter(f=>S.done[f.id].solved&&S.done[f.id].hints===1).length}건</span></div>
     <div class="r-kv"><span>평균 본 힌트</span><span>${st.avgH}개</span></div>
-    <div class="r-kv"><span>총 풀이 시간</span><span>${st.opened.length?fmtT(st.total):"-"}</span></div>
+    <div class="r-kv"><span>총 풀이 시간</span><span>${st.opened.length?fmtT(st.totalR):"-"}</span></div>
     <div class="r-kv"><span>최단 기록</span><span>${st.fast?`${st.fast.name} ${mmss(S.done[st.fast.id].ms)}`:"-"}</span></div>
     <div class="r-dbl"></div>
-    <div class="r-kv r-total"><span>유행 민감도</span><span>${st.sens==null?"-":st.sens+" / 100"}</span></div>
-    ${st.sens==null?`<div class="r-c r-small">파일을 ${st.MIN}개 이상 열면 측정돼요 (${st.opened.length}/${st.MIN})</div>`:`<div class="r-gauge" aria-hidden="true"><i style="width:${st.sens}%"></i></div>`}
+    <div class="r-kv r-total"><span>유행 민감도</span><span>${st.sens==null?st.rank:st.sens+" / 100"}</span></div>
+    ${st.sens==null?`<div class="r-c r-small">파일을 ${st.MIN}개 이상 열면 측정돼요</div>`:`<div class="r-gauge" aria-hidden="true"><i style="width:${st.sens}%"></i></div>`}
     <div class="r-c r-small">※ 경험 50% + 정답 50%로 계산한 재미용 지표</div>
     <div class="r-dbl"></div>
     <div class="r-kv"><span>결제수단</span><span>추억(일시불)</span></div>
@@ -3013,11 +3021,11 @@ async function drawReceipt(st,now){
   };
   if(st.opened.length){CAT_KEYS.forEach(c=>sec(c,D[c]));}else{t("- 아직 열어본 파일이 없습니다 -",W/2,y,17,400,"center",gray);y+=40;}
   dash(y-18);y+=18;
-  const rows=[["열어본 파일",`${st.opened.length} / ${st.N}`],["먹어본 음식",`${st.exp.food} / ${FOODS.length}`],...(SHOW_CULTURE?[["경험한 문화",`${st.exp.culture} / ${CULTURE.length}`]]:[]),["힌트 없이 정답",`${st.opened.filter(f=>S.done[f.id].solved&&S.done[f.id].hints===1).length}건`],["평균 본 힌트",`${st.avgH}개`],["총 풀이 시간",st.opened.length?fmtT(st.total):"-"],["최단 기록",st.fast?`${st.fast.name} ${mmss(S.done[st.fast.id].ms)}`:"-"]];
+  const rows=[["열어본 파일",`${st.opened.length} / ${st.N}`],["먹어본 음식",`${st.exp.food} / ${FOODS.length}`],...(SHOW_CULTURE?[["경험한 문화",`${st.exp.culture} / ${CULTURE.length}`]]:[]),["힌트 없이 정답",`${st.opened.filter(f=>S.done[f.id].solved&&S.done[f.id].hints===1).length}건`],["평균 본 힌트",`${st.avgH}개`],["총 풀이 시간",st.opened.length?fmtT(st.totalR):"-"],["최단 기록",st.fast?`${st.fast.name} ${mmss(S.done[st.fast.id].ms)}`:"-"]];
   for(const [a,b] of rows){kv(a,b,y);y+=30;}
   y-=8;dbl(y);y+=40;
-  kv("유행 민감도",st.sens==null?"-":`${st.sens} / 100`,y,26,700);y+=24;
-  if(st.sens==null){t(`파일을 ${st.MIN}개 이상 열면 측정돼요 (${st.opened.length}/${st.MIN})`,W/2,y+6,16,700,"center",gray);y+=30;}
+  kv("유행 민감도",st.sens==null?st.rank:`${st.sens} / 100`,y,26,700);y+=24;
+  if(st.sens==null){t(`파일을 ${st.MIN}개 이상 열면 측정돼요`,W/2,y+14,16,700,"center",gray);y+=38;}
   else{x.strokeStyle=ink;x.lineWidth=2;x.strokeRect(L,y,CW,20);x.fillStyle=ink;x.fillRect(L+3,y+3,(CW-6)*st.sens/100,14);
     for(let i=1;i<10;i++){x.fillStyle=i*10<st.sens?"#FCFCFA":ink;x.fillRect(L+CW*i/10-1,y+3,2,14)}y+=46;}
   y+=6;
