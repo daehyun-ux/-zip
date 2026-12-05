@@ -9,13 +9,16 @@ import indexHtml from "../../index.html";
 import { toFood, sortFoods, purgeContent, DAY, TRASH_DAYS } from "./content.js";
 import { receipt as checkReceipt, InputError, IMG_RE } from "./validate.js";
 import { currentSession, sameOrigin } from "./auth.js";
+import { MEDIA } from "./media.gen.js";
 
 const RECEIPT_DAYS = 365; // 영수증 보관 기간 (11/25 사용자 결정: 1년)
 
 // /admin/preview 처럼 한 단계 안쪽 주소에서도 폰트·아이콘이 깨지지 않게 상대 주소를 / 기준으로 바꿔 둠
 const BASE_HTML = indexHtml
   .replace(/href="(fonts\/|icon5-|manifest\.webmanifest)/g, 'href="/$1')
-  .replace(/url\(fonts\//g, "url(/fonts/");
+  .replace(/url\(fonts\//g, "url(/fonts/")
+  // 만화·사진 주소에 그림 내용 해시를 붙임 → 그림이 바뀌면 주소도 바뀌어 1년 캐시가 안전함
+  .replace(/\/media\/([a-z0-9-]+\.webp)/g, (all, n) => (MEDIA[n] ? `${all}?v=${MEDIA[n][1].slice(0, 10)}` : all));
 
 export const site = new Hono();
 

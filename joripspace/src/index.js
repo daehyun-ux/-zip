@@ -18,6 +18,7 @@ import apple180 from "../../icon5-apple-180.png";
 import icon192 from "../../icon5-192.png";
 import icon512 from "../../icon5-512.png";
 import maskable512 from "../../icon5-maskable-512.png";
+import { MEDIA } from "./media.gen.js";
 
 const app = new Hono();
 
@@ -50,6 +51,25 @@ app.route("/", site);
 for (const [path, [body, type, cache]] of Object.entries(files)) {
   app.get(path, (c) => c.body(body, 200, { "Content-Type": type, "Cache-Control": cache }));
 }
+
+// 만화·사진 그림 (design-final-fixes.md 4-5): ?v가 그림 내용과 맞을 때만 1년 immutable, 아니면 1일.
+// If-None-Match가 ETag와 맞으면(W/ 무시, 여러 개·* 허용) 본문 없이 304.
+app.get("/media/:name", (c) => {
+  const m = MEDIA[c.req.param("name")];
+  if (!m) return c.text("Not found", 404);
+  const [body, sha1] = m;
+  const etag = `"${sha1}"`;
+  const headers = {
+    "Content-Type": "image/webp",
+    "Cache-Control": c.req.query("v") === sha1.slice(0, 10) ? YEAR : DAY,
+    ETag: etag,
+  };
+  const inm = c.req.header("If-None-Match");
+  if (inm && inm.split(",").some((t) => (t = t.trim()) === "*" || t.replace(/^W\//, "") === etag)) {
+    return c.body(null, 304, headers);
+  }
+  return c.body(body, 200, headers);
+});
 
 app.notFound((c) => c.text("Not found", 404));
 

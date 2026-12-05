@@ -13,3 +13,6 @@ dist/
 
 # 만화 원본 그림 (GitHub에 올리지 않음)
 comic-inbox/
+
+# 빌드할 때 scripts/media-gen.mjs가 만드는 파일
+joripspace/src/media.gen.js
