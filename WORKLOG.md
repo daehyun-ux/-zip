@@ -160,3 +160,13 @@
 - [ ] /media/constructor 같은 주소가 500 → 404 되게 고치기
 - [ ] 커밋 대기 중인 옛 파일 삭제 27개 커밋하기
 - [ ] 12월 요청 수 확인 (/media 요청 포함, 12/5 기준 260회)
+
+## 2026-12-05 — ysc 만화 교체 배포 (design-comic-ysc-v2.md)
+- 팀이 고친 ysc 만화로 `media/comic-ysc.webp`만 교체 (2컷 '관샘'→'관심'). 1컷 정일우·2컷 매일우유 장면은 사용자가 알고 그대로 둠
+- 커밋 779b76a, 검증 방 "배포 가능(높음 0)", 배포 8번 dep_mxa8j1qi92z12mbt success (직전 7번 dep_mxa6ijqoc2xehb9z), worker.js 6.7MB
+- 운영 확인: HTML이 `?v=ba4dce4008` 사용, 새 해시 200·1년 immutable·126,968B, 예전 해시 1일 캐시
+
+### 다음에 할 일
+- [x] ysc 만화 다시 그리기
+- [ ] /media/constructor 같은 주소가 500 → 404 되게 고치기 (`Object.hasOwn`)
+- [ ] 커밋 대기 중인 옛 파일 삭제 27개 커밋하기
