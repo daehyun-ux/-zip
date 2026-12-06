@@ -170,3 +170,16 @@
 - [x] ysc 만화 다시 그리기
 - [ ] /media/constructor 같은 주소가 500 → 404 되게 고치기 (`Object.hasOwn`)
 - [ ] 커밋 대기 중인 옛 파일 삭제 27개 커밋하기
+
+## 2026-12-06 — 점검 지적 21개 고침·배포 (design-qa-21.md)
+- 조사·자동 문장(한줄 정리, FILE 03), dbc→dzk 연결 문장, pnm·smc 유통기한 곡선(naver-2018.xlsx), 크로플 문장, bdb 상태 '식었다', 한정선 진화 순서, 영수증 시간·겹침, 출처 표기(비즈워치·시대신문·헤럴드경제 미주판), 처음 문구, FILE 03 목록, hbc·jcy 1·2·3 카드, 만화 자리표시, 접힌 폴더 inert, 404 화면(/media/constructor도 404), 닮은꼴 빈 이름, opts 정리
+- 커밋 fcf422d, 검증 방 "배포 가능(높음 0, 중간 1)"
+- 운영 DB: 적용 전 백업 `~/mukubowzip-contents-before-004.json`(40행) → `004_qa_fixes.sql` 적용(dzk 가을·편의점 태그·yaj 연도·출처 이름·opts 확인)
+- 배포 9번 dep_mxbbz31r1xt3h0tx success (직전 8번 dep_mxa8j1qi92z12mbt), worker.js 6.7MB
+- 운영 확인: /abc·/media/constructor 404 화면, 처음 문구·비영리 문구, 새 데이터(LINKS·CURVE pnm·LIFE_END·live=hjs btt) 반영, 첫 화면 콘솔 오류 없음
+
+### 다음에 할 일
+- [ ] 004는 다시 돌리지 말 것 (관리자가 지운 태그·opts를 되돌림)
+- [ ] 낮음: 검색창에 `#편의점` 직접 입력 시 0개 / 같은 달 유통기한 문장 어색("4월에…4월에…") / "11월 01일" 앞 0
+- [ ] gpb·ygw 일간 검색 데이터 없음 (유통기한 '데이터 없음')
+- [ ] 커밋 대기 중인 옛 파일 삭제 27개 커밋하기
